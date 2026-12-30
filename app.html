@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حساب التكلفة — سعر البيع من التكلفة الحقيقية</title>
+<meta name="description" content="حساب تكلفة الصنف: خامات ومصنعية وتغليف وشحن وهالك، والتكلفة النهائية وربح القطعة وسعر البيع من الهامش اللي انت عايزه.">
+<style>
+:root{--cream:#f7f2e8;--card:#fff;--ink:#1c1a17;--muted:#6f665a;--accent:#1f6b4f;--num:#a35a24;--line:#e7e0d3;--bad:#a8321f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.top{background:var(--accent);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:54px}
+.top b{font-size:15px}
+.top a{margin-inline-start:auto;color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:999px}
+h1{font-size:25px;line-height:1.35;margin:22px 0 6px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
+.panel h2{margin:0 0 14px;font-size:18px}
+.fld{display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:12px}
+.fld>span{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:5px}
+.fld input,.fld select{width:100%;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:11px;padding:0 12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.btn{width:100%;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:800;font-size:15px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 0}
+.actions .btn{width:auto;flex:1;min-width:130px}
+.err{color:var(--bad);font-size:13px;font-weight:700;margin:2px 0 8px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;font-size:11.5px;color:var(--muted);font-weight:800;border-bottom:1px solid var(--line);padding:6px 4px}
+td{padding:8px 4px;border-bottom:1px solid #f0ece2;vertical-align:middle}
+td.n{white-space:nowrap;font-weight:800;unicode-bidi:isolate;direction:ltr;text-align:right}
+.neg{color:var(--bad)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.box{background:#faf7f0;border-radius:12px;padding:11px 13px}
+.box .l{font-size:12px;color:var(--muted);font-weight:800;margin-bottom:2px}
+.box .v{font-size:19px;font-weight:800;unicode-bidi:isolate;direction:ltr;text-align:right}
+.mini{background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-weight:800;font-size:12px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+.mini.del{color:var(--bad)}
+.acts{display:flex;gap:4px;justify-content:flex-start;flex-wrap:nowrap}
+.empty{color:var(--muted);font-size:14px;margin:6px 0 0}
+.foot{color:var(--muted);font-size:12.5px;margin:26px 0 40px}
+.tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#f1ece0;color:var(--muted)}
+.tag.in{background:#e8f1ec;color:var(--accent)}
+.tag.out{background:#fdece7;color:var(--bad)}
+@media print{.top,#addPanel,.foot,h1,.sub,.mini,.actions,.stat,#calcPanel{display:none!important}.wrap{max-width:none;padding:0}#listPanel{border:0;padding:0 8mm}}
+@media (max-width:560px){.stat{grid-template-columns:1fr 1fr}.stat .box:last-child{grid-column:1/-1}.two,.three{grid-template-columns:1fr}#listPanel table tr>:nth-child(2),#listPanel table tr>:nth-child(4){display:none}#listPanel th,#listPanel td{font-size:12px;padding:6px 3px}}
+</style></head><body>
+<div class="top"><div class="wrap"><b>حساب التكلفة</b><a href="./">الصفحة</a></div></div>
+<div class="wrap">
+<h1>الصنف بيكلفك كام، وتبيعه بكام؟</h1>
+<p class="sub">الخامات والمصنعية والتغليف والشحن والهالك — التكلفة الحقيقية للقطعة، وبعدها سعر البيع من الهامش اللي انت عايزه، وربح القطعة قبل ما تبيع.</p>
+
+<div class="panel" id="addPanel">
+  <h2>١. صنف جديد</h2>
+  <div class="two">
+    <label class="fld"><span>اسم الصنف</span><input id="i-name" placeholder="مثال: علبة كيك"></label>
+    <label class="fld"><span>سعر البيع (جنيه)</span><input id="i-price" inputmode="numeric" placeholder="120"></label>
+  </div>
+  <div class="three">
+    <label class="fld"><span>مصنعية</span><input id="i-labor" inputmode="numeric" placeholder="0"></label>
+    <label class="fld"><span>تغليف</span><input id="i-pack" inputmode="numeric" placeholder="0"></label>
+    <label class="fld"><span>شحن للقطعة</span><input id="i-ship" inputmode="numeric" placeholder="0"></label>
+  </div>
+  <div class="two">
+    <label class="fld"><span>هالك %</span><input id="i-waste" inputmode="numeric" placeholder="5"></label>
+    <label class="fld"><span>&nbsp;</span><button class="btn" id="i-add">ضيف الصنف</button></label>
+  </div>
+  <p class="err" id="i-err"></p>
+</div>
+
+<div class="panel" id="listPanel">
+  <h2>٢. الأصناف</h2>
+  <div class="stat">
+    <div class="box"><div class="l">عدد الأصناف</div><div class="v" id="t-count">0</div></div>
+    <div class="box"><div class="l">متوسط الهامش</div><div class="v" id="t-margin">0%</div></div>
+    <div class="box"><div class="l">أقل صنف في الهامش</div><div class="v" id="t-worst">—</div></div>
+  </div>
+  <div class="tw"><table><thead><tr><th>الصنف</th><th>التكلفة</th><th>سعر البيع</th><th>الربح</th><th>الهامش</th><th></th></tr></thead><tbody id="it-rows"></tbody></table></div>
+  <p class="empty" id="it-empty">لسه مفيش أصناف. ضيف أول صنف من فوق وابدأ تحسب.</p>
+  <div class="actions"><button class="btn alt" id="it-print">اطبع قايمة الأصناف</button></div>
+</div>
+
+<div class="panel" id="calcPanel">
+  <h2>٣. تفاصيل الصنف</h2>
+  <p class="empty" id="d-empty">اختار صنف من الجدول فوق، وتضيف مكوناته وتشوف حسابه كله.</p>
+  <div id="d-body" style="display:none">
+    <div class="two">
+      <label class="fld"><span>مكوّن (اسم)</span><input id="m-name" placeholder="مثال: دقيق"></label>
+      <label class="fld"><span>تكلفته في القطعة</span><input id="m-cost" inputmode="numeric" placeholder="3.5"></label>
+    </div>
+    <p class="err" id="m-err"></p>
+    <div class="actions"><button class="btn" id="m-add">ضيف المكوّن</button></div>
+    <div class="tw" style="margin-top:12px"><table><thead><tr><th>المكوّن</th><th>التكلفة</th><th></th></tr></thead><tbody id="m-rows"></tbody></table></div>
+    <p class="empty" id="m-empty">لسه مفيش مكونات. ضيف أول مكوّن.</p>
+    <div class="two" style="margin-top:14px">
+      <label class="fld"><span>الهامش اللي عايزه %</span><input id="d-margin" inputmode="numeric" placeholder="30"></label>
+      <label class="fld"><span>&nbsp;</span><button class="btn alt" id="d-calc">احسب سعر البيع</button></label>
+    </div>
+    <p class="err" id="d-err"></p>
+    <div class="tw"><table><thead><tr><th>البند</th><th>المبلغ</th></tr></thead><tbody id="d-rows"></tbody></table></div>
+  </div>
+</div>
+
+<p class="foot">كل حاجة بتتحفظ على جهازك في المتصفح، مفيش سيرفر ولا حساب. الأرقام بالجنيه، والهالك بيتحسب نسبة من الخامات والمصنعية والتغليف والشحن.</p>
+</div>
+<script>
+var KEY='taklfa-v1';
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');return {it:s.it||[]}}catch(e){return {it:[]}}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():''}
+function num(x){var s=String(x==null?'':x).replace(/[\u0660-\u0669]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\d.\-]/g,'');var n=parseFloat(s);return isFinite(n)?n:0}
+function r2(n){return Math.round(n*100)/100}
+function plain(n){return r2(n).toLocaleString('en-US')}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function mats(it){return (it.mat||[]).reduce(function(a,m){return a+m.c},0)}
+function cost(it){var base=mats(it)+(it.labor||0)+(it.pack||0)+(it.ship||0);return r2(base*(1+(it.waste||0)/100))}
+function profit(it){return r2((it.price||0)-cost(it))}
+function margin(it){var c=it.price||0;return c>0?r2(profit(it)/c*100):0}
+var current=null;
+
+function renderList(){
+  var s=load();
+  document.getElementById('t-count').textContent=String(s.it.length);
+  var ms=s.it.map(margin), avg=ms.length?r2(ms.reduce(function(a,b){return a+b},0)/ms.length):0;
+  document.getElementById('t-margin').textContent=plain(avg)+'%';
+  document.getElementById('t-worst').textContent=ms.length?plain(Math.min.apply(null,ms))+'%':'—';
+  document.getElementById('it-rows').innerHTML=s.it.map(function(it){
+    var m=margin(it),p=profit(it);
+    return '<tr><td>'+esc(it.name)+'</td><td class="n">'+plain(cost(it))+'</td>'+
+      '<td class="n">'+plain(it.price||0)+'</td>'+
+      '<td class="n'+(p<0?' neg':'')+'">'+plain(p)+'</td>'+
+      '<td class="n'+(m<15?' neg':'')+'">'+plain(m)+'%</td>'+
+      '<td><div class="acts"><button class="mini" data-act="open" data-id="'+it.id+'">تفاصيل</button>'+
+      '<button class="mini del" data-act="del" data-id="'+it.id+'">امسح</button></div></td></tr>';
+  }).join('');
+  document.getElementById('it-empty').style.display=s.it.length?'none':'block';
+  Array.prototype.forEach.call(document.querySelectorAll('#it-rows [data-act]'),function(b){
+    b.onclick=function(){
+      var s2=load(),id=b.getAttribute('data-id'),act=b.getAttribute('data-act');
+      if(act==='del'){s2.it=s2.it.filter(function(x){return x.id!==id});if(current===id)current=null;}
+      else{current=id;}
+      save(s2);renderList();renderDetail();
+    };
+  });
+}
+
+function renderDetail(){
+  var s=load(),it=null;
+  s.it.forEach(function(x){if(x.id===current)it=x});
+  var on=!!it;
+  document.getElementById('d-body').style.display=on?'block':'none';
+  document.getElementById('d-empty').style.display=on?'none':'block';
+  if(!on){document.getElementById('m-rows').innerHTML='';document.getElementById('d-rows').innerHTML='';return}
+  var ms=it.mat||[];
+  document.getElementById('m-rows').innerHTML=ms.map(function(m){
+    return '<tr><td>'+esc(m.n)+'</td><td class="n">'+plain(m.c)+'</td>'+
+      '<td><button class="mini del" data-mdel="'+m.id+'">امسح</button></td></tr>';
+  }).join('');
+  document.getElementById('m-empty').style.display=ms.length?'none':'block';
+  Array.prototype.forEach.call(document.querySelectorAll('#m-rows [data-mdel]'),function(b){
+    b.onclick=function(){
+      var s2=load(),id=b.getAttribute('data-mdel');
+      s2.it.forEach(function(x){if(x.id===current)x.mat=(x.mat||[]).filter(function(m){return m.id!==id})});
+      save(s2);renderList();renderDetail();
+    };
+  });
+  var c=cost(it),p=profit(it),m=margin(it);
+  document.getElementById('d-rows').innerHTML=
+    '<tr><td>الخامات</td><td class="n">'+plain(mats(it))+'</td></tr>'+
+    '<tr><td>المصنعية</td><td class="n">'+plain(it.labor||0)+'</td></tr>'+
+    '<tr><td>التغليف</td><td class="n">'+plain(it.pack||0)+'</td></tr>'+
+    '<tr><td>الشحن</td><td class="n">'+plain(it.ship||0)+'</td></tr>'+
+    '<tr><td>الهالك ('+(it.waste||0)+'%)</td><td class="n">'+plain(c-(mats(it)+(it.labor||0)+(it.pack||0)+(it.ship||0)))+'</td></tr>'+
+    '<tr><td><b>التكلفة النهائية</b></td><td class="n"><b>'+plain(c)+'</b></td></tr>'+
+    '<tr><td>سعر البيع</td><td class="n">'+plain(it.price||0)+'</td></tr>'+
+    '<tr><td>ربح القطعة</td><td class="n'+(p<0?' neg':'')+'">'+plain(p)+'</td></tr>'+
+    '<tr><td>الهامش</td><td class="n'+(m<15?' neg':'')+'">'+plain(m)+'%</td></tr>';
+}
+
+document.getElementById('i-add').onclick=function(){
+  var err=document.getElementById('i-err'),name=val('i-name'),price=num(val('i-price'));
+  if(!name){err.textContent='اكتب اسم الصنف.';return}
+  if(price<=0){err.textContent='اكتب سعر البيع بالأرقام.';return}
+  err.textContent='';
+  var s=load();
+  var it={id:'i'+Date.now()+Math.floor(Math.random()*999),name:name,mat:[],labor:num(val('i-labor')),pack:num(val('i-pack')),ship:num(val('i-ship')),waste:num(val('i-waste')),price:price};
+  s.it.push(it);save(s);
+  document.getElementById('i-name').value='';document.getElementById('i-price').value='';
+  document.getElementById('i-labor').value='';document.getElementById('i-pack').value='';document.getElementById('i-ship').value='';document.getElementById('i-waste').value='';
+  current=it.id;renderList();renderDetail();
+  var b=this;b.textContent='اتضاف ✓';setTimeout(function(){b.textContent='ضيف الصنف'},1200);
+};
+
+document.getElementById('m-add').onclick=function(){
+  var err=document.getElementById('m-err'),n=val('m-name'),c=num(val('m-cost'));
+  if(!n){err.textContent='اكتب اسم المكوّن.';return}
+  if(c<=0){err.textContent='اكتب تكلفة المكوّن بالأرقام.';return}
+  err.textContent='';
+  var s=load();
+  s.it.forEach(function(x){if(x.id===current){x.mat=x.mat||[];x.mat.push({id:'m'+Date.now()+Math.floor(Math.random()*999),n:n,c:c})}});
+  save(s);
+  document.getElementById('m-name').value='';document.getElementById('m-cost').value='';
+  renderList();renderDetail();
+};
+
+document.getElementById('d-calc').onclick=function(){
+  var err=document.getElementById('d-err'),mg=num(val('d-margin'));
+  if(mg<=0||mg>=95){err.textContent='اكتب هامش بين 1 و94.';return}
+  err.textContent='';
+  var s=load(),c=0;
+  s.it.forEach(function(x){if(x.id===current){c=cost(x);x.price=r2(c/(1-mg/100))}});
+  save(s);renderList();renderDetail();
+  var b=this;b.textContent='اتحسب ✓';setTimeout(function(){b.textContent='احسب سعر البيع'},1200);
+};
+
+document.getElementById('it-print').onclick=function(){window.print()};
+
+(function init(){renderList();renderDetail()})();
+</script>
+<script src="license-lite.js"></script>
+<script>Lic.init({product:'taklfa',trialDays:7});</script>
+</body></html>
